@@ -1,6 +1,6 @@
 # STUDIO NAME website
 
-Next.js (App Router), TypeScript, Tailwind CSS.
+Cinematic advertising studio site. Next.js (App Router), TypeScript, Tailwind CSS.
 
 ## Run locally
 
@@ -8,48 +8,76 @@ Requires Node.js 20.9 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run dev                  # http://localhost:3000
 npm run build && npm start   # production build
+npm run check-setup          # lists every placeholder and missing setting
 ```
 
-## Edit content
+## 1. Brand name, email and domain
 
-| What | Where |
+Set these in `.env.local` (and on Vercel under Settings > Environment Variables), or edit the defaults in
+`src/content/site.ts`:
+
+| Variable | Replaces |
 | --- | --- |
-| Brand name, email, description | `src/content/site.ts` |
-| Portfolio projects | `src/content/projects.ts` |
-| Services, process, reasons | `src/content/services.ts` |
-| Colours and type | `src/app/globals.css` |
-| Images and video | `public/work/` |
+| `NEXT_PUBLIC_STUDIO_NAME` | `STUDIO NAME` everywhere (logo, titles, footer, About copy, email subject) |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `hello@yourstudio.com` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.yourstudio.com` (canonical links, sitemap, social cards) |
 
-To add a film, put the file in `public/work/` and set `video` on the project. Set `concept: false`
-only for work a client actually commissioned, and update the "concept" wording on the home and Work pages.
+While the name is still `STUDIO NAME`, the site sends `noindex` and `robots.txt` blocks crawlers, so a placeholder
+site cannot appear in search. Setting a real name lifts this automatically.
 
-The portfolio images are original 3D renders made for this site (`art/render.py`). They are
-placeholders for your own films. `art/build.sh` re-renders them (needs `pip install bpy pillow`).
+Environment variables are read at build time: redeploy after changing them.
 
-## Contact form
+## 2. Contact form (required before launch)
 
-The form does **not** deliver anything until email is configured. Until then it tells the visitor
-the inquiry was not sent and offers a pre-filled email instead.
+Until email is configured the form does **not** send anything. It tells the visitor "Your inquiry was not sent"
+and keeps what they typed. Nothing is stored in a database.
 
-1. Create a [Resend](https://resend.com) account and verify your domain.
-2. Create an API key.
-3. Set `RESEND_API_KEY`, `CONTACT_TO_EMAIL` (your inbox) and `CONTACT_FROM_EMAIL`
-   (an address on the verified domain) in `.env.local` and in Vercel.
+1. Create a free account at [resend.com](https://resend.com).
+2. **Domains > Add Domain**, enter your domain, and add the DNS records Resend shows. Wait until it says Verified.
+   (Without a verified domain Resend can only send to your own account email.)
+3. **API Keys > Create API Key** with "Sending access". Copy it.
+4. In Vercel: **Settings > Environment Variables**, add for Production (and Preview if you want):
+   - `RESEND_API_KEY` = the key
+   - `CONTACT_TO_EMAIL` = the inbox that should receive inquiries
+   - `CONTACT_FROM_EMAIL` = for example `STUDIO NAME <inquiries@yourdomain.com>` (a verified domain)
+5. Redeploy, open `/contact`, submit a test inquiry and confirm it arrives. Replying goes to the visitor.
 
-A hidden honeypot field filters simple bots. Add rate limiting (for example a Vercel Firewall rule on
-`/api/inquiry`) before heavy promotion.
+The key is read only in the server route `src/app/api/inquiry/route.ts` and never reaches the browser.
+Protections built in: server-side validation, a hidden honeypot field, a 20 KB body limit, and 5 inquiries per
+10 minutes per visitor. Serverless memory is not shared, so for stronger protection add a Vercel Firewall
+rate-limit rule on `/api/inquiry`.
 
-## Deploy on Vercel
+## 3. Portfolio and films
+
+Projects live in `src/content/projects.ts`; images and video go in `public/work/` (see the README there).
+
+```ts
+film: { src: "/work/amber-hour.mp4", preview: "/work/amber-hour-loop.mp4", aspect: "16/9", runtime: "30 seconds" }
+film: { embed: { provider: "vimeo", id: "123456789" } }   // or provider: "youtube"
+```
+
+- `src`: a full film with controls on the project page (any `.mp4` path or https URL).
+- `embed`: Vimeo or YouTube; loads only after the visitor presses play.
+- `preview`: a short silent loop that plays when a card is hovered (not for reduced-motion visitors).
+- `aspect`: `16/9` (default), `9/16`, `1/1` or `21/9`. The cover image is used as the poster.
+- Keep repo files under about 25 MB. Use Vimeo/YouTube or Vercel Blob for larger films.
+
+Every project is currently a self-initiated concept (`concept: true`), shown with a visible label. Only set
+`concept: false` for work a client really commissioned, and update the concept wording on the home, Work and footer.
+
+The six concept stills are original 3D renders (`art/render.py`, needs `pip install bpy pillow`).
+They are placeholders for your real films.
+
+## 4. Deploy on Vercel
 
 1. Push this folder to a GitHub repository.
-2. In Vercel choose **Add New → Project** and import the repository. The Next.js preset is detected.
-3. Add the environment variables from `.env.example`.
-4. Deploy. After connecting a domain, set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+2. In Vercel choose **Add New > Project**, import the repository (Next.js is detected), add the variables above, Deploy.
+3. Every push to `main` redeploys. Add your domain under Settings > Domains, set `NEXT_PUBLIC_SITE_URL` to it, redeploy.
 
 ## Before launch
 
-- Replace `STUDIO NAME` and `hello@yourstudio.com`.
-- Set `NEXT_PUBLIC_SITE_URL` (canonical URLs, sitemap and social cards use it).
-- Add a privacy policy suited to your markets (the form collects personal data).
+- Run `npm run check-setup` until it reports nothing left to do.
+- Add a privacy policy for your markets (the form collects names and emails).
+- Replace the concept stills with real films when you have them.

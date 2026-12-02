@@ -20,6 +20,7 @@ export default function Footer() {
         </nav>
         <div className="space-y-2">
           <a href={`mailto:${site.email}`} className="link">{site.email}</a>
+          <p className="max-w-56 text-sm text-ash">Work shown on this site is self-initiated concept work, not client commissions.</p>
           <p className="text-sm text-ash">© {new Date().getFullYear()} {site.name}</p>
         </div>
       </div>

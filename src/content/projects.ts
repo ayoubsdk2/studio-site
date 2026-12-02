@@ -1,11 +1,26 @@
 /**
  * Portfolio data. Every entry is a self-initiated concept, not client work.
  *
- * To use real footage: put the file in /public/work and set `video: "/work/your-film.mp4"`.
- * The cover image is then used as its poster. For real client work, set `concept: false`.
+ * To add a real film to a project, add a `film` object (see the Film type below):
+ *   film: { src: "/work/amber-hour.mp4", preview: "/work/amber-hour-preview.mp4", aspect: "16/9" }
+ *   film: { embed: { provider: "vimeo", id: "123456789" } }
+ * The project's cover image is used as the poster. For real client work, set `concept: false`.
  */
 export const categories = ["Perfume", "Food & Beverage", "Watches", "Automotive", "Beauty", "Fashion"] as const;
 export type Category = (typeof categories)[number];
+
+export type Film = {
+  /** Full film: an .mp4 in /public/work or any https URL (for example Vercel Blob or a CDN). */
+  src?: string;
+  /** Or a Vimeo / YouTube video id. Loads only after the visitor presses play. */
+  embed?: { provider: "vimeo" | "youtube"; id: string };
+  /** Optional short, silent loop (.mp4, ideally under 2 MB) that plays when a card is hovered. */
+  preview?: string;
+  /** Frame shape of the film. Default 16/9. */
+  aspect?: "16/9" | "9/16" | "1/1" | "21/9";
+  /** Shown in production details, for example "30 seconds". */
+  runtime?: string;
+};
 
 export type Project = {
   slug: string;
@@ -21,14 +36,14 @@ export type Project = {
   detail: string;
   coverAlt: string;
   detailAlt: string;
-  video?: string;
+  film?: Film;
   production: { term: string; value: string }[];
 };
 
 const still = (name: string) => ({ cover: `/work/${name}-cover.jpg`, detail: `/work/${name}-detail.jpg` });
 
 const production = (planned: string) => [
-  { term: "Status", value: "Speculative concept, not commissioned" },
+  { term: "Status", value: "Self-initiated concept, not commissioned by any brand" },
   { term: "Shown here", value: "Original 3D style frames" },
   { term: "Planned film", value: planned },
   { term: "Sound", value: "Original sound design, to be produced" },

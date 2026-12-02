@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { site } from "@/content/site";
 import { budgets, contactMethods, fields, labels, projectTypes, validate, type Field, type Inquiry } from "@/lib/inquiry";
 
 const empty = Object.fromEntries(fields.map((f) => [f, ""])) as Inquiry;
-type Status = "idle" | "sending" | "sent" | "not_configured" | "failed";
+type Status = "idle" | "sending" | "sent" | "not_configured" | "rate_limited" | "failed";
 
 const options: Partial<Record<Field, string[]>> = { projectType: projectTypes, budget: budgets, contactMethod: contactMethods };
 const autoComplete: Partial<Record<Field, string>> = { name: "name", email: "email", company: "organization", link: "url" };
@@ -16,6 +16,9 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<Partial<Inquiry>>({});
   const [status, setStatus] = useState<Status>("idle");
   const form = useRef<HTMLFormElement>(null);
+  const done = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
 
   const showErrors = (found: Partial<Inquiry>) => {
     setErrors(found);
@@ -45,7 +48,7 @@ export default function ContactForm() {
       } else if (result.code === "invalid") {
         setStatus("idle");
         showErrors(result.errors);
-      } else setStatus(result.code === "not_configured" ? "not_configured" : "failed");
+      } else setStatus(result.code === "not_configured" || result.code === "rate_limited" ? result.code : "failed");
     } catch {
       setStatus("failed");
     }
@@ -58,7 +61,7 @@ export default function ContactForm() {
   if (status === "sent")
     return (
       <div role="status" className="page-enter border border-gold/50 p-8 md:p-12">
-        <h2 className="text-3xl">Inquiry sent</h2>
+        <h2 ref={done} tabIndex={-1} className="text-3xl outline-none">Inquiry sent</h2>
         <p className="mt-4 text-ash">Thank you. We have your project details and will reply using your preferred contact method.</p>
         <button type="button" className="btn btn-line mt-8" onClick={() => setStatus("idle")}>Send another inquiry</button>
       </div>
@@ -107,12 +110,13 @@ export default function ContactForm() {
 
       <div className="sm:col-span-2">
         <div role="alert">
-          {(status === "failed" || status === "not_configured") && (
+          {(status === "failed" || status === "not_configured" || status === "rate_limited") && (
             <p className="mb-6 border-l-2 border-[#e58b78] pl-4">
-              {status === "not_configured"
-                ? "Your inquiry was not sent: online delivery is not set up yet."
-                : "Your inquiry was not sent. Check your connection and try again."}{" "}
-              Your details are still in the form, or you can <a className="link" href={mailto}>send them by email</a>.
+              {status === "not_configured" && "Your inquiry was not sent: online delivery is not set up yet."}
+              {status === "rate_limited" && "Your inquiry was not sent: too many inquiries from this connection. Try again in a few minutes."}
+              {status === "failed" && "Your inquiry was not sent. Check your connection and try again."}{" "}
+              Your details are still in the form
+              {site.placeholder.email ? "." : <>, or you can <a className="link" href={mailto}>send them by email</a>.</>}
             </p>
           )}
         </div>

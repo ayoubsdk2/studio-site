@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import FilmPlayer from "@/components/FilmPlayer";
 import FinalCta from "@/components/FinalCta";
 import { getProject, projects } from "@/content/projects";
 import { pageMeta } from "@/lib/metadata";
@@ -29,19 +30,12 @@ export default async function ProjectPage({ params }: Props) {
           <h1 className="display mt-8">{project.title}</h1>
           <p className="mt-5 text-gold">
             {project.label}
-            {project.concept && <span className="ml-3 border border-line px-2 py-0.5 text-sm text-ash">Concept project, not client work</span>}
+            {project.concept && <span className="ml-3 border border-line px-2 py-0.5 text-sm text-ash">Self-initiated concept, not client work</span>}
           </p>
         </header>
 
         <div className="wrap">
-          <div className="relative aspect-[4/3] overflow-hidden bg-coal md:aspect-[3/2]">
-            {project.video ? (
-              <video src={project.video} poster={project.cover} controls playsInline preload="none" aria-label={`${project.title} film`} className="size-full object-cover" />
-            ) : (
-              <Image src={project.cover} alt={project.coverAlt} fill preload sizes="(min-width: 1440px) 1300px, 100vw" className="object-cover" />
-            )}
-          </div>
-          {!project.video && <p className="mt-3 text-sm text-ash">Style frame. The film for this concept has not been produced yet.</p>}
+          <FilmPlayer project={project} />
         </div>
 
         <div className="wrap section grid gap-16 md:grid-cols-2">
@@ -64,7 +58,7 @@ export default async function ProjectPage({ params }: Props) {
         <section className="wrap section">
           <h2 className="text-3xl">Production details</h2>
           <dl className="mt-8 border-t border-line">
-            {project.production.map((row) => (
+            {[...project.production, ...(project.film?.runtime ? [{ term: "Runtime", value: project.film.runtime }] : [])].map((row) => (
               <div key={row.term} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[14rem_1fr]">
                 <dt className="text-ash">{row.term}</dt>
                 <dd>{row.value}</dd>

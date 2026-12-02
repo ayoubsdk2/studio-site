@@ -23,18 +23,18 @@ export default function Home() {
   return (
     <>
       <section className="relative flex min-h-[max(40rem,100svh)] flex-col justify-end overflow-hidden">
-        <div className="hero-image absolute inset-x-0 top-0 h-[58%] md:h-full">
+        <div className="hero-image absolute inset-x-0 top-0 h-[58%] lg:h-full">
           <Image
             src="/work/perfume-hero.jpg"
             alt="Fluted perfume bottle glowing amber in a dark studio, from the concept film Amber Hour"
             fill
             preload
             sizes="100vw"
-            className="object-cover object-[86%_center] md:object-center"
+            className="object-cover object-[84%_center] lg:object-center"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink)_2%,transparent_45%)] md:bg-[linear-gradient(to_right,rgb(8_8_8/.82),transparent_62%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink)_2%,transparent_45%)] lg:bg-[linear-gradient(to_right,rgb(8_8_8/.82),transparent_62%)]" />
         </div>
-        <div className="wrap relative pt-24 pb-14 md:pb-20">
+        <div className="wrap relative pt-24 pb-14 lg:pb-20">
           <h1 className="display !text-[clamp(2rem,5.3vw,5.5rem)]">
             <span className="rise" style={{ "--d": ".25s" } as React.CSSProperties}>We create films </span>
             <span className="rise" style={{ "--d": ".4s" } as React.CSSProperties}>that make brands </span>

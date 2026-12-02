@@ -22,7 +22,7 @@ export default function About() {
 
       <div className="wrap">
         <div className="reveal relative aspect-[4/3] md:aspect-[2.39/1]">
-          <Image src="/work/fashion-cover.jpg" alt="Folds of champagne gold silk catching a narrow light" fill sizes="100vw" className="object-cover" />
+          <Image src="/work/fashion-detail.jpg" alt="Folds of champagne gold silk catching a narrow light" fill sizes="100vw" className="object-cover" />
         </div>
       </div>
 

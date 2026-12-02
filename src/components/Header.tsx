@@ -41,7 +41,7 @@ export default function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${scrolled || open ? "border-line bg-ink" : "border-transparent"}`}>
       <div className="wrap flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="font-display text-xl tracking-[0.14em] whitespace-nowrap">
+        <Link href="/" className="min-w-0 truncate font-display text-lg tracking-[0.14em] whitespace-nowrap sm:text-xl">
           {site.name}
         </Link>
 
